@@ -18,3 +18,11 @@ export type Article = {
     createdAt: string;
 };
 
+export type Snap = {
+    id: string;
+    caption: string;
+    imageUrl: String;
+    createdAt: string
+};
+
+
