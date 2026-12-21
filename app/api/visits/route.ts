@@ -1,7 +1,7 @@
 import { db } from "@/lib/mongodb";
 
 export async function POST() {
-  const stats = (await db()).collection("site_stats");
+  const stats = (await db()).collection<{ _id: string; count: number; createdAt?: Date }>("site_stats");
   await stats.updateOne(
     { _id: "site-visits" },
     { $inc: { count: 1 }, $setOnInsert: { createdAt: new Date() } },
