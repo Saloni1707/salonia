@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
+import AboutCard from "./AboutCard";
 
 export default function Nav() {
   return (
@@ -7,6 +8,8 @@ export default function Nav() {
       <Link href="/" className="font-serif text-xl italic">Articles</Link>
       <div className="flex items-center gap-6 text-sm tracking-wide">
         <Link href="/art">Art</Link>
+        <a href="https://github.com/Saloni1707" target="_blank" rel="noreferrer">GitHub</a>
+        <AboutCard />
         <ThemeToggle />
       </div>
     </nav>

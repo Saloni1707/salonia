@@ -24,7 +24,10 @@ export default async function Home() {
                 <img src={a.imageUrl} alt="" className="h-32 w-28 object-cover" />
               )}
               <div className="pt-1">
-                <h2 className="font-serif text-3xl leading-tight group-hover:italic">{a.title}</h2>
+                <h2 className="flex items-start gap-2 font-serif text-3xl leading-tight group-hover:italic">
+                  {a.title}
+                  {a.personal && <span aria-label="Personal article" title="Personal article" className="mt-1 text-lg text-rose-500">♥</span>}
+                </h2>
                 <time className="mt-2 block text-xs tracking-wide text-muted">
                   {new Date(a.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
                 </time>

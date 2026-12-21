@@ -9,22 +9,25 @@ import type { Article } from "@/lib/types";
 export default function ArticleAdmin({ articles }: { articles: Article[] }) {
   const router = useRouter();
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const inlineFileRef = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState<Article | null>(null); // the article being edited, or null for a new one
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [personal, setPersonal] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [fileKey, setFileKey] = useState(0);
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [imageBusy, setImageBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
   function reset() {
-    setEditing(null); setTitle(""); setBody(""); setFile(null);
+    setEditing(null); setTitle(""); setBody(""); setPersonal(false); setFile(null);
     setFileKey((k) => k + 1); setPreview(false); setMsg("");
   }
 
   function startEdit(a: Article) {
-    setEditing(a); setTitle(a.title); setBody(a.body); setFile(null);
+    setEditing(a); setTitle(a.title); setBody(a.body); setPersonal(a.personal === true); setFile(null);
     setFileKey((k) => k + 1); setPreview(false); setMsg("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -41,6 +44,30 @@ export default function ArticleAdmin({ articles }: { articles: Article[] }) {
     requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(s, s + next.length); });
   }
 
+  async function insertImage(file: File | undefined) {
+    if (!file) return;
+    const ta = taRef.current;
+    const start = ta?.selectionStart ?? body.length;
+    const end = ta?.selectionEnd ?? body.length;
+    setImageBusy(true);
+    setMsg("");
+    try {
+      const { url } = await uploadImage(file);
+      const marker = `${start > 0 && body[start - 1] !== "\n" ? "\n\n" : ""}[[image:${url}]]${end < body.length && body[end] !== "\n" ? "\n\n" : ""}`;
+      const next = body.slice(0, start) + marker + body.slice(end);
+      setBody(next);
+      requestAnimationFrame(() => {
+        ta?.focus();
+        ta?.setSelectionRange(start + marker.length, start + marker.length);
+      });
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : "Image upload failed");
+    } finally {
+      setImageBusy(false);
+      if (inlineFileRef.current) inlineFileRef.current.value = "";
+    }
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setMsg("");
@@ -49,7 +76,7 @@ export default function ArticleAdmin({ articles }: { articles: Article[] }) {
       const res = await fetch(editing ? `/api/articles/${editing.id}` : "/api/articles", {
         method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, body, imageUrl }),
+        body: JSON.stringify({ title, body, imageUrl, personal }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Could not save");
@@ -91,7 +118,16 @@ export default function ArticleAdmin({ articles }: { articles: Article[] }) {
           <input key={fileKey} type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
 
+        <label className="flex w-fit cursor-pointer items-center gap-2">
+          <input type="checkbox" checked={personal} onChange={(e) => setPersonal(e.target.checked)} />
+          <span>Personal article <span aria-hidden="true" className="text-rose-500">♥</span></span>
+        </label>
+
         <div className="flex flex-wrap items-center gap-2">
+          <input ref={inlineFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => void insertImage(e.target.files?.[0])} />
+          <button type="button" disabled={preview || imageBusy} onClick={() => inlineFileRef.current?.click()} className="rounded border px-3 py-1.5 disabled:opacity-40">
+            {imageBusy ? "Uploading image…" : "Insert image"}
+          </button>
           <button type="button" onClick={() => setPreview(false)} className={tab(!preview)}>Write</button>
           <button type="button" onClick={() => setPreview(true)} className={tab(preview)}>Preview</button>
           <span className="ml-auto opacity-60">Underline selection:</span>
@@ -140,7 +176,12 @@ export default function ArticleAdmin({ articles }: { articles: Article[] }) {
       <ul className="flex flex-col gap-2">
         {articles.map((a) => (
           <li key={a.id} className="flex items-center gap-3">
+            {a.imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={a.imageUrl} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />
+            )}
             <span className="flex-1 truncate">{a.title}</span>
+            {a.personal && <span aria-label="Personal article" title="Personal article" className="text-rose-500">♥</span>}
             <a href={`/articles/${a.slug}`} className="rounded border px-3 py-1">View</a>
             <button onClick={() => startEdit(a)} className="rounded border px-3 py-1">Edit</button>
             <button onClick={() => remove(a)} className="rounded border px-3 py-1">Delete</button>

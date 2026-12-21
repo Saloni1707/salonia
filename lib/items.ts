@@ -18,6 +18,7 @@ export async function getArticles(): Promise<Article[]> {
     title: d.title,
     body: d.body ?? "",
     imageUrl: d.imageUrl,
+    personal: d.personal === true,
     createdAt: (d.createAt ?? d._id.getTimestamp()).toISOString(),
   }));
 }

@@ -17,11 +17,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <time className="block text-xs tracking-wide text-muted">
       {new Date(a.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
     </time>
-      <h1 className="mb-10 mt-3 font-serif text-6xl italic leading-[1.05]">{a.title}</h1>
-      {a.imageUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={a.imageUrl} alt="" className="mb-12 w-full" />
-      )}
+      <h1 className="mb-10 mt-3 flex items-start gap-3 font-serif text-6xl italic leading-[1.05]">
+        {a.title}
+        {a.personal && <span aria-label="Personal article" title="Personal article" className="mt-2 text-3xl text-rose-500">♥</span>}
+      </h1>
       <div className="whitespace-pre-wrap font-serif text-2xl leading-10">
         <RichText text={a.body} />
       </div>

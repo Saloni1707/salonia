@@ -20,12 +20,17 @@ const scribble = (color: string) => {
 
 export default function RichText({ text }: { text: string }) {
   const parts: ReactNode[] = [];
-  const re = /\[\[(blue|red|pink):([\s\S]*?)\]\]/g;
+  const re = /\[\[(blue|red|pink):([\s\S]*?)\]\]|\[\[image:(https?:\/\/[^\]\s]+)\]\]/g;
   let last = 0, i = 0, m: RegExpExecArray | null;
 
   while ((m = re.exec(text))) {
     if (m.index > last) parts.push(text.slice(last, m.index));
-    parts.push(
+    if (m[3]) {
+      parts.push(
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={i++} src={m[3]} alt="" className="my-8 max-h-[70vh] w-full object-contain" />
+      );
+    } else parts.push(
       <span
         key={i++}
         style={{

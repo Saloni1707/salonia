@@ -18,6 +18,7 @@ export async function POST(req: Request) {
   let slug = base, n = 2;
   while (await col.findOne({ type: "article", slug })) slug = `${base}-${n++}`; // keep URLs unique
 
-  const r = await col.insertOne({ type: "article", title, body, slug, imageUrl, createdAt: new Date() });
+  const personal = b?.personal === true;
+  const r = await col.insertOne({ type: "article", title, body, slug, imageUrl, personal, createdAt: new Date() });
   return Response.json({ id: r.insertedId.toString(), slug });
 }

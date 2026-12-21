@@ -15,6 +15,7 @@ export type Article = {
     title: string;
     body: string;
     imageUrl?: string;
+    personal?: boolean;
     createdAt: string;
 };
 
