@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getArticles } from "@/lib/items";
 import VaultTitle from "./components/VaultTitle";
+import VisitCounter from "./components/VisitCounter";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ export default async function Home() {
           </li>
         ))}
       </ol>
+      <VisitCounter />
     </main>
   );
 }

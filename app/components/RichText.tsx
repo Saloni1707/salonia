@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export type Pen = "blue" | "red" | "pink";
 export const PENS: Record<Pen, string> = { blue: "#4f7cf0", red: "#ee4b52", pink: "#f06cae" };
@@ -22,6 +22,47 @@ const scribble = (color: string) => {
 
 export default function RichText({ text }: { text: string }) {
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
+  const [smallTouchScreen, setSmallTouchScreen] = useState(false);
+  const [armedImage, setArmedImage] = useState<string | null>(null);
+  const lastTap = useRef<{ url: string; at: number } | null>(null);
+  const tapTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 1024px) and (pointer: coarse)");
+    const update = () => setSmallTouchScreen(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => () => {
+    if (tapTimer.current !== null) window.clearTimeout(tapTimer.current);
+  }, []);
+
+  function openImage(url: string, event: React.MouseEvent<HTMLButtonElement>) {
+    if (!smallTouchScreen || event.detail === 0) {
+      setZoomedImage(url);
+      return;
+    }
+
+    const now = Date.now();
+    if (lastTap.current?.url === url && now - lastTap.current.at < 750) {
+      if (tapTimer.current !== null) window.clearTimeout(tapTimer.current);
+      lastTap.current = null;
+      setArmedImage(null);
+      setZoomedImage(url);
+      return;
+    }
+
+    lastTap.current = { url, at: now };
+    setArmedImage(url);
+    if (tapTimer.current !== null) window.clearTimeout(tapTimer.current);
+    tapTimer.current = window.setTimeout(() => {
+      lastTap.current = null;
+      setArmedImage((current) => current === url ? null : current);
+      tapTimer.current = null;
+    }, 750);
+  }
   const parts: ReactNode[] = [];
   const re = /\[\[(blue|red|pink):([\s\S]*?)\]\]|\[\[image:(https?:\/\/[^\]\s]+)\]\]/g;
   let last = 0, i = 0, m: RegExpExecArray | null;
@@ -34,15 +75,15 @@ export default function RichText({ text }: { text: string }) {
         <figure key={i++} className="my-8">
           <button
             type="button"
-            onClick={() => setZoomedImage(imageUrl)}
-            aria-label="Open image closer look"
+            onClick={(event) => openImage(imageUrl, event)}
+            aria-label={smallTouchScreen ? (armedImage === imageUrl ? "Tap again to enlarge image" : "Double-tap to enlarge image") : "Open image closer look"}
             className="block w-full cursor-zoom-in"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={imageUrl} alt="" className="max-h-[70vh] w-full object-contain" />
           </button>
           <figcaption className="mt-2 text-center text-xs text-neutral-400">
-            Tap or click for a closer look
+            {smallTouchScreen ? (armedImage === imageUrl ? "Tap again to enlarge" : "Double-tap to enlarge") : "Click for a closer look"}
           </figcaption>
         </figure>
       );
@@ -79,9 +120,11 @@ export default function RichText({ text }: { text: string }) {
           type="button"
           onClick={() => setZoomedImage(null)}
           aria-label="Close enlarged image"
-          className="absolute right-4 top-4 rounded-full bg-white/15 px-3 py-2 text-sm text-white"
+          className="absolute right-3 top-3 grid h-11 w-11 place-items-center text-white transition-opacity hover:opacity-70 sm:right-5 sm:top-5"
         >
-          ×
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6">
+            <path d="m5 5 14 14M19 5 5 19" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2.4" />
+          </svg>
         </button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

@@ -9,7 +9,7 @@ export default function VaultTitle() {
   const [display, setDisplay] = useState(title);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 1024px)").matches) return;
     const started = performance.now();
     const duration = 1500;
     const timer = window.setInterval(() => {
