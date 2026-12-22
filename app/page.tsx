@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getArticles } from "@/lib/items";
+import VaultTitle from "./components/VaultTitle";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +9,7 @@ export default async function Home() {
   return (
     <main className="mx-auto max-w-2xl px-6 pb-32 pt-32">
       <header className="mb-20">
-        <h1 className="font-serif text-5xl italic leading-tight">my internet vault</h1>
+        <h1 className="font-serif text-5xl italic leading-tight"><VaultTitle /></h1>
         <p className="mt-3 text-sm tracking-wide text-muted">
           I&apos;m a techie creating my own space, being a naive writer and artist
         </p>

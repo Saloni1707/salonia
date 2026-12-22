@@ -29,24 +29,25 @@ export default function AboutCard() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="about-title"
-            className="about-paper relative my-auto w-[min(100%,25rem)] px-8 py-10 text-foreground sm:px-12 sm:py-14"
+            className="about-paper relative my-auto w-[min(100%,25rem)] px-8 py-10 text-foreground sm:w-[min(100%,34rem)] sm:px-16 sm:py-16 lg:w-[min(100%,40rem)] lg:px-20 lg:py-20"
           >
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close about card"
-              className="absolute right-7 top-5 text-xl text-muted hover:text-foreground"
-            >
-              ×
-            </button>
-            <p className="mb-5 text-xs uppercase tracking-[0.22em] text-muted">A little about me</p>
-            <h2 id="about-title" className="sr-only">About Saloni</h2>
-            <p className="max-w-sm whitespace-pre-line text-sm leading-7 text-muted">
-              {"hi, I'm saloni !\nI make little projects where tech meets art or my curiosity :)\nSometimes, the two happen at the same time.\nRemoving one abstraction layer at a time as I understand tech and more."}
-            </p>
-            <a href="mailto:saloniatolelnkd@gmail.com" className="mt-5 inline-block text-sm underline decoration-current underline-offset-4 hover:italic">
-              say hi :)
-            </a>
+            <div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close about card"
+                className="absolute right-7 top-5 text-3xl leading-none text-muted hover:text-foreground"
+              >
+                ×
+              </button>
+              <h2 id="about-title" className="sr-only">About Saloni</h2>
+              <p className="max-w-xl whitespace-pre-line font-mono text-base leading-8 text-muted sm:text-lg sm:leading-9">
+                hi, I&apos;m <span className="underline decoration-sky-500 decoration-wavy underline-offset-4">saloni</span> !{"\nI make little projects where tech meets art or my curiosity :)\nSometimes, the two happen at the same time.\nRemoving one abstraction layer at a time as I understand tech and more."}
+              </p>
+              <a href="mailto:saloniatolelnkd@gmail.com" className="mt-6 inline-block font-mono text-base underline decoration-red-500 underline-offset-4 hover:italic sm:text-lg">
+                say hello
+              </a>
+            </div>
           </section>
         </div>
       )}

@@ -45,7 +45,7 @@ body {
 
 .about-paper {
   position: relative;
-  color: #292820;
+  color: #171612;
   background-color: #f2f0e5;
   background-image:
     radial-gradient(ellipse at 17% 23%, rgb(120 115 95 / 0.045), transparent 34%),
@@ -56,19 +56,7 @@ body {
 }
 
 .about-paper .text-muted {
-  color: #5c584e;
-}
-
-.about-paper::before {
-  position: absolute;
-  top: 1.15rem;
-  left: 7%;
-  width: 86%;
-  height: 0.8rem;
-  background: repeating-linear-gradient(90deg, transparent 0 18px, rgb(80 77 68 / 0.18) 18px 19px, var(--background) 19px 33px, rgb(80 77 68 / 0.18) 33px 34px, transparent 34px 48px);
-  box-shadow: 0 1px 1px rgb(70 67 57 / 0.12);
-  content: "";
-  pointer-events: none;
+  color: #302e27;
 }
 
 @keyframes about-paper-throw {
