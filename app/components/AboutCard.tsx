@@ -36,9 +36,9 @@ export default function AboutCard() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close about card"
-                className="absolute right-7 top-5 text-3xl leading-none text-muted hover:text-foreground"
+                className="absolute right-7 top-5 font-mono text-sm text-muted hover:text-foreground"
               >
-                ×
+                Close
               </button>
               <h2 id="about-title" className="sr-only">About Saloni</h2>
               <p className="max-w-xl whitespace-pre-line font-mono text-base leading-8 text-muted sm:text-lg sm:leading-9">
